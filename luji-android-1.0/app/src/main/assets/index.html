@@ -1,0 +1,226 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>路记</title>
+<meta name="claude:search" content="路记是一个行车记录工具网页。可以看车速和轨迹、导入手机里的视频和照片、加水印、截取画面和循环回看片段。深色仪表风格。">
+<style>
+:root{color-scheme:light;box-sizing:border-box;--bg:#eef1f0;--card:#fff;--ink:#14201e;--sub:#60706c;--road:#1d2b2a;--go:#0a84ff;--warn:#f2b01e;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1716;--card:#182523;--ink:#e8f0ee;--sub:#93a5a1;--road:#06100f;--go:#0a84ff}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1716;--card:#182523;--ink:#e8f0ee;--sub:#93a5a1;--road:#06100f;--go:#0a84ff}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"PingFang SC",sans-serif}
+main{max-width:520px;margin:auto;padding:16px 16px 96px}
+h1{font-size:24px;margin:4px 0 12px}section{display:none}section.on{display:block}
+.c{background:var(--card);border-radius:14px;padding:14px;margin:12px 0}
+.dash{background:var(--road);color:#fff;border-radius:24px;padding:20px;text-align:center}
+#spd{font:700 96px/1 "DIN Condensed",sans-serif;color:var(--warn);font-variant-numeric:tabular-nums}
+canvas,video,img{max-width:100%;border-radius:10px}
+button,.btn{font:inherit;border:0;border-radius:10px;padding:10px 14px;background:var(--go);color:#fff;margin:4px 4px 0 0;display:inline-block}
+input[type=text],select{font:inherit;width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid var(--sub);background:var(--card);color:var(--ink);margin-top:8px}
+small{color:var(--sub)}.dash small{color:#a9bbb7}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;background:none;color:var(--sub);margin:0;padding:14px 0;border-radius:0}nav button.on{color:var(--go);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.grid>*{width:100%;aspect-ratio:1;object-fit:cover}
+h1{font-size:30px;letter-spacing:.02em;margin:8px 0 16px}
+.c{border-radius:20px;padding:18px}
+.dash{border-radius:32px;padding:28px 18px 20px;background:radial-gradient(120% 70% at 50% 0,#2c2c2e,var(--road) 70%)}
+#spd{display:flex;align-items:center;justify-content:center;width:200px;height:200px;margin:0 auto 2px;border-radius:50%;border:10px solid #ffffff1a;border-top-color:var(--warn);border-right-color:var(--warn);font-size:88px}
+#map{display:block;width:100%;margin:14px 0 8px;background:#ffffff0a;border-radius:18px}
+#km{font-size:18px;font-variant-numeric:tabular-nums}
+button,.btn{border-radius:999px;padding:12px 20px;font-weight:600;cursor:pointer}
+#go{display:block;width:100%;margin:14px 0 0;padding:16px;font-size:18px}
+#sim,#clr{background:none;color:var(--go);box-shadow:inset 0 0 0 1.5px var(--go)}
+#sim{display:block;width:100%;margin-top:8px}
+button:focus-visible,.btn:focus-within{outline:3px solid var(--warn);outline-offset:2px}
+.grid>*{border-radius:16px;cursor:pointer}
+#v{display:block;width:100%;background:var(--road);min-height:180px;border-radius:16px}
+input[type=range]{accent-color:var(--go);margin:12px 0}
+nav{left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:488px;margin:auto;padding:6px;border-radius:999px;box-shadow:0 6px 24px #0003}
+nav button{border-radius:999px;padding:11px 0}
+nav button.on{background:var(--go);color:#fff}
+:root,:root[data-theme=light],:root:not([data-theme=light]){color-scheme:dark;--bg:#000;--card:#19191b;--ink:#fff;--sub:#8e8e93;--road:#111113;--go:#0a84ff}
+h1{font-size:28px}
+.c{background:var(--card)}
+.dash{background:linear-gradient(#2c2c2e,#111113 75%)}
+#go,.make{display:block;width:100%;box-sizing:border-box;background:#fff;color:#000;text-align:center;border-radius:20px;padding:22px;font-size:19px;font-weight:700;margin:14px 0}
+.tools{display:grid;grid-template-columns:repeat(4,1fr);margin:18px 0}
+.tools button{background:none;color:var(--sub);padding:0;margin:0;font-size:13px;font-weight:400}
+.tools b{display:flex;align-items:center;justify-content:center;width:62px;height:62px;margin:0 auto 6px;border-radius:50%;background:var(--card);color:#fff;font-size:22px}
+nav{left:12px;right:92px;background:#2a2a2ee6;margin:0;max-width:420px}
+nav button.on{background:#ffffff26;color:#fff}
+#link{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:68px;height:68px;border-radius:50%;background:#2a2a2ee6;color:#fff;margin:0;padding:0;font-size:12px}
+body{background:radial-gradient(90% 50% at 15% 10%,#3a3a40,transparent),radial-gradient(80% 45% at 95% 60%,#2a2a30,transparent),#000;background-attachment:fixed}
+.ic{display:block;width:24px;height:24px;margin:0 auto 3px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 2px #000c)}
+nav,#link,.tools b,.c,button:not(.tools button):not(nav button),.btn{background:linear-gradient(145deg,#ffffff2e,#ffffff0a 45%,#ffffff17);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid #ffffff26;box-shadow:inset 0 1px 1px #ffffff66,inset 0 -1px 1px #ffffff1f,0 8px 24px #0009;color:#fff}
+#go,.make{background:linear-gradient(#fff,#d9d9de);color:#000}
+.tools b{width:64px;height:64px}
+nav button{font-size:12px;padding:8px 0}
+nav button.on{background:#ffffff2b;box-shadow:inset 0 1px 1px #ffffff80}
+:root{--spring:cubic-bezier(.32,.72,0,1)}
+button,.btn,.make,.grid>*{transition:transform .45s var(--spring),background-color .3s,filter .3s;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:active,.btn:active,.make:active,.grid>*:active{transform:scale(.94);filter:brightness(1.25);transition-duration:.1s}
+section.on{animation:enter .42s var(--spring)}
+@keyframes enter{from{opacity:0;transform:translateY(10px) scale(.985)}}
+nav button.on .ic{animation:pop .45s var(--spring)}
+@keyframes pop{40%{transform:scale(1.18)}}
+#lg:not([hidden]),#sv:not([hidden]),#shot img{animation:enter .45s var(--spring)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+nav{touch-action:none}
+nav button,nav button.on{position:relative;background:none;box-shadow:none}
+#pill{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/4);border-radius:999px;background:linear-gradient(145deg,#ffffff45,#ffffff14);box-shadow:inset 0 1px 1px #ffffff99,inset 0 -1px 1px #ffffff33,0 4px 12px #0006;transition:transform .5s cubic-bezier(.34,1.4,.5,1),scale .25s;pointer-events:none}
+nav.drag #pill{transition:scale .25s;scale:1.14 1.08}
+.rows p{display:flex;justify-content:space-between;margin:10px 0}.rows span{color:var(--sub)}
+nav button{transition:transform .25s cubic-bezier(.34,1.4,.5,1)}
+nav.drag #pill{transition:scale .2s;scale:var(--sx,1.14) var(--sy,1.12);box-shadow:inset 0 0 0 1px #ffffff80,inset 3px 0 6px #64d2ff66,inset -3px 0 6px #ff9fd066,inset 0 6px 10px #ffffff33,0 8px 20px #0008}
+@media(min-width:520px){nav{left:calc(50% - 248px);right:auto;width:420px}#link{right:calc(50% - 248px)}}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}a.btn,a.act{text-decoration:none}
+.screen{aspect-ratio:16/9;background:#000;border-radius:16px;margin-top:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px}
+.ctl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+.act{display:flex;align-items:center;justify-content:center;aspect-ratio:1;border-radius:50%;text-align:center;color:#fff;font-size:13px;padding:6px;background:#ffffff1f;border:1px solid #ffffff40;box-shadow:inset 0 1px 1px #ffffff66}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}.seg button.on{background:#0a84ff}
+#js{width:100%;box-sizing:border-box;border-radius:12px;padding:10px;background:#000;color:#fff;font:13px monospace}
+.item{display:flex;align-items:center;gap:8px;border-bottom:1px solid #ffffff1f}.item a{flex:1}
+#link.live{box-shadow:0 0 0 2px #0a84ff,0 0 18px #0a84ff99,inset 0 1px 1px #ffffff80}
+#link.live i{position:absolute;right:6px;top:6px;width:10px;height:10px;border-radius:50%;background:#0a84ff;box-shadow:0 0 6px #0a84ff;animation:beat 1.8s infinite}
+@keyframes beat{50%{opacity:.35}}
+#pill{transition-property:transform,scale,opacity}
+.entry{display:flex!important;justify-content:space-between;width:100%;border-radius:20px!important;padding:18px!important}
+#back{margin:0 0 8px}#mark{display:block;width:100%;margin:8px 0}
+</style></head><body><main>
+<section class="on" id="s0"><h1>行车仪表</h1>
+<div class="dash"><div id="spd">0</div><div id="un">km/h</div><small id="st">点“开始记录”后读取手机定位</small>
+<canvas id="map" width="600" height="300"></canvas><div id="km">里程 0.00 km</div><a id="om" target="_blank" rel="noopener" hidden style="color:#0a84ff">在地图里查看当前位置</a><div id="alt">海拔 --　爬升 0 m</div></div>
+<button id="go">开始记录</button><button id="sim">模拟演示</button><select id="unit" aria-label="速度单位"><option value="1">公里/小时</option><option value="0.621371">英里/小时</option></select>
+<button class="c entry" id="openCam">实时画面与控制<span>›</span></button></section>
+<section id="s1"><h1>相册</h1><div class="c"><b>记录仪相册</b><div class="seg"><button data-f="loop" class="on">循环</button><button data-f="event">拍照</button><button data-f="emr">紧急</button></div><div class="row"><a class="btn" target="_blank" rel="noopener" href="http://192.168.169.1/app/playback?param=enter">① 进入回放</a><a class="btn" id="gl" target="_blank" rel="noopener" href="http://192.168.169.1/app/getfilelist?folder=loop&start=0&end=30">② 读取列表</a></div><textarea id="js" rows="3" placeholder="③ 把列表页的全部文字粘贴到这里"></textarea><button id="parse">生成列表</button><div id="files"></div><a class="btn" target="_blank" rel="noopener" href="http://192.168.169.1/app/playback?param=exit">退出回放，恢复录像</a></div><h1>手机相册</h1><label class="btn">导入视频或照片<input id="f" type="file" accept="video/*,image/*" multiple hidden></label>
+<p><small id="empty">还没有文件。导入的内容只在本次打开时保留，不会上传。</small></p><div id="pbox" hidden><progress id="pg" style="width:100%;height:12px;accent-color:#0a84ff"></progress><br><small id="pt" role="status"></small></div><div class="grid" id="g"></div></section>
+<section id="s2"><h1>剪辑台</h1><label class="make" for="f">＋ 开始创作</label>
+<div class="tools"><button data-t="wm"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20h14M6 17h12v-3h-4V9a3 3 0 1 0-4 0v5H6z"/></svg></b>水印</button><button data-t="hud"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18a9 9 0 1 1 16 0M12 14l4-4"/></svg></b>仪表盘</button><button data-t="a"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3l3 3-3 3M20 6H8a4 4 0 0 0-4 4M7 21l-3-3 3-3M4 18h12a4 4 0 0 0 4-4"/></svg></b>片段循环</button><button data-t="snap"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 7l2-3h4l2 3"/><circle cx="12" cy="13" r="3.5"/></svg></b>截图</button></div><div class="c"><canvas id="v" width="1280" height="720"></canvas>
+<input type="range" id="seek" min="0" max="1000" value="0" style="width:100%" aria-label="播放进度">
+<button id="pp">播放/暂停</button><button id="a">设起点</button><button id="b">设终点</button><button id="clr">取消循环</button><br><small id="ab">先在相册里点一个视频</small>
+<input type="text" id="wm" placeholder="水印文字，如车牌、地点">
+<select id="sty" aria-label="水印样式"><option value="0">左下角白字</option><option value="1">底部黑条</option><option value="2">右上角黄牌</option></select>
+<select id="hud" aria-label="仪表盘样式"><option value="">不叠加仪表盘</option><option value="#f2b01e">琥珀表盘</option><option value="#0a84ff">天蓝表盘</option><option value="#ff6b5e">赛道红</option></select><div id="pv"></div><input type="text" id="off" inputmode="numeric" placeholder="时间校正（秒），可填负数"><button id="al">对齐到轨迹开头</button><br><small id="sync"></small><br><button id="snap">截取当前画面</button><div id="shot"></div><button id="ex">导出视频</button><button id="sv" hidden>保存视频</button><progress id="ep" max="1" hidden style="width:100%;height:12px;accent-color:#0a84ff"></progress><br><small id="et" role="status">导出起点到终点的画面，含水印和仪表盘，不含声音。</small></div></section>
+<section id="s3"><div style="text-align:center;padding:36px 0 12px"><img id="av" alt="头像" hidden style="width:88px;height:88px;border-radius:50%;object-fit:cover"><h1 id="who">未登录</h1><small id="tip">登录后显示你的昵称和头像</small><br><button id="in">登录</button></div><div class="c" id="lg" hidden>昵称<input type="text" id="nick" maxlength="16" placeholder="起个名字"><label class="btn">选头像<input id="pic" type="file" accept="image/*" hidden></label><button id="ok">保存</button><br><small>资料只存在这台手机上，不需要密码，也不会上传。</small></div><div class="c rows"><p>记录仪<span>CarDvr-695A7B</span></p><p>状态<span id="m5">未连接</span></p><p>固件<span>20261023v1.04</span></p><p>硬件<span>T810.CANYUE_4K.Z</span></p><p>摄像头<span>单摄 · 4K</span></p><p>地址<span>192.168.169.1</span></p></div>
+<div class="c rows"><p>行驶记录<span id="m1"></span></p><p>累计爬升<span id="m2"></span></p><p>最近记录<span id="m3"></span></p></div>
+<div class="c rows"><p>速度单位<span id="m4"></span></p><button id="clrt">清除行驶记录</button></div>
+<div class="c rows"><p>费用<span>全部免费</span></p><p>版本<span>安卓版 1.0</span></p><p><small>未完成：实时预览、内嵌实时画面、车牌识别、AI 识图、一键成片、内嵌街道地图、后台记录、云盘备份。</small></p></div></section>
+<section id="s4"><button id="back">‹ 返回</button><h1>记录仪</h1><div class="c cam"><b>CarDvr-695A7B</b><div class="screen">实时画面<br><small>网页放不了记录仪的视频流，请用 VLC 观看</small></div><div class="row"><a class="btn" target="_blank" rel="noopener" href="http://192.168.169.1/app/enterrecorder">① 开启画面</a><button id="cp">② 复制画面地址</button></div><small id="cpt">③ 打开 VLC → 打开网络串流 → 粘贴</small><div class="ctl"><a class="act" target="_blank" rel="noopener" href="http://192.168.169.1/app/setparamvalue?param=rec&value=0">暂停录像</a><a class="act" target="_blank" rel="noopener" href="http://192.168.169.1/app/setparamvalue?param=rec&value=1">继续录像</a><a class="act" target="_blank" rel="noopener" href="http://192.168.169.1/app/snapshot">拍照</a><a class="act" target="_blank" rel="noopener" href="http://192.168.169.1/app/lockvideo">锁定视频</a></div><a class="btn" target="_blank" rel="noopener" href="http://192.168.169.1/app/getdeviceattr">测试连接</a></div><button id="mark">我已连上记录仪</button><p><small>网页无法自动检测连接。“测试连接”返回记录仪信息后，点这里标记。</small></p></section></main><nav><i id="pill"></i><button class="on"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18a9 9 0 1 1 16 0M12 14l4-4"/></svg>仪表</button><button><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 17l5-5 4 4 3-3 4 4"/></svg>相册</button><button><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M3 8l2-4h14l2 4M9 4l-2 4M15 4l-2 4"/></svg>剪辑台</button><button><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-9 15-9 16 0"/></svg>我的</button></nav><button id="link"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14l4-4M9 8l3-3a4.2 4.2 0 0 1 6 6l-3 3M9 10l-3 3a4.2 4.2 0 0 0 6 6l3-3"/></svg>未连接</button>
+<script>
+const $=i=>document.getElementById(i),tabs=[...document.querySelectorAll('nav button')];
+function show(n){scrollTo(0,0);tabs.forEach((t,i)=>{t.classList.toggle('on',i==n);$('s'+i).classList.toggle('on',i==n)})}
+tabs.forEach((t,i)=>t.onclick=()=>show(i));
+let pts=[],dist=0,watch=null,timer=null;
+function stop(){if(watch!==null)navigator.geolocation.clearWatch(watch);clearInterval(timer);watch=timer=null;$('go').textContent='开始记录';$('sim').textContent='模拟演示'}
+let climb=0,fake=false,vstart=0;
+try{pts=JSON.parse(localStorage.getItem('track'))||[]}catch(e){}
+function reset(){pts=[];dist=0;climb=0;$('spd').textContent=0;$('alt').textContent='海拔 --　爬升 0 m';draw()}
+let base=null;
+function add(la,lo,v,al){const p=pts[pts.length-1];if(p){const x=(lo-p[1])*Math.cos(la*Math.PI/180),y=la-p[0],d=Math.hypot(x,y)*111.32;dist+=d}const u=+$('unit').value;
+if(al!=null){if(base===null||!p)base=al;else if(al-base>3){climb+=al-base;base=al}else if(base-al>3)base=al;$('alt').textContent='海拔 '+Math.round(al)+' m　爬升 '+Math.round(climb)+' m'}
+pts.push([la,lo,al,v,Date.now(),climb,fake]);$('om').hidden=fake;$('om').href='https://maps.apple.com/?ll='+la+','+lo+'&q='+la+','+lo;$('spd').textContent=Math.round(v*u);draw();
+if(!fake)try{localStorage.setItem('track',JSON.stringify(pts))}catch(e){}}
+$('unit').onchange=()=>{const u=+$('unit').value;$('un').textContent=u==1?'km/h':'mph';const p=pts[pts.length-1];if(p&&p[3]!=null)$('spd').textContent=Math.round(p[3]*u)};
+function draw(){const c=$('map').getContext('2d');c.clearRect(0,0,600,300);$('km').textContent='里程 '+dist.toFixed(2)+' km';if(!pts.length)return;
+const la=pts.map(p=>p[0]),lo=pts.map(p=>p[1]),x0=Math.min(...lo),y0=Math.min(...la),k=Math.cos(y0*Math.PI/180),s=Math.min(560/Math.max((Math.max(...lo)-x0)*k,.001),260/Math.max(Math.max(...la)-y0,.001));
+c.strokeStyle='#0a84ff';c.lineWidth=5;c.beginPath();let x,y;pts.forEach((p,i)=>{x=20+(p[1]-x0)*k*s;y=280-(p[0]-y0)*s;i?c.lineTo(x,y):c.moveTo(x,y)});c.stroke();c.fillStyle='#f2b01e';c.beginPath();c.arc(x,y,9,0,7);c.fill()}
+$('go').onclick=()=>{if(watch!==null){stop();return}stop();reset();fake=false;if(!navigator.geolocation){$('st').textContent='此处无法定位，可用模拟演示';return}
+$('st').textContent='正在定位…';$('go').textContent='停止记录';
+watch=navigator.geolocation.watchPosition(p=>{if(p.coords.accuracy>50)return;$('st').textContent='手机定位';add(p.coords.latitude,p.coords.longitude,(p.coords.speed||0)*3.6,p.coords.altitude)},()=>{stop();$('st').textContent='拿不到定位。请允许定位权限，或用模拟演示'},{enableHighAccuracy:true})};
+$('sim').onclick=()=>{if(timer){stop();return}stop();reset();fake=true;let la=40,lo=116,t=0;$('st').textContent='模拟数据，不是真实行驶';$('sim').textContent='停止演示';
+timer=setInterval(()=>{t++;la+=.0002*Math.cos(t/9);lo+=.0002;add(la,lo,50+20*Math.sin(t/6),50+10*Math.sin(t/12))},500)};
+const vid=document.createElement('video');vid.playsInline=true;vid.muted=true;let A=null,B=null,has=false;
+$('f').onchange=e=>{[...e.target.files].forEach(f=>{const u=URL.createObjectURL(f),isV=f.type.startsWith('video'),el=document.createElement(isV?'video':'img');el.src=u+(isV?'#t=0.1':'');el.alt=f.name;
+if(isV){el.muted=true;el.playsInline=true;el.preload='metadata'}el.onclick=()=>{if(isV){vid.src=u;has=true;const m=f.name.match(/(20\d{12})/);vstart=m?new Date(m[1].replace(/(....)(..)(..)(..)(..)(..)/,'$1-$2-$3T$4:$5:$6')).getTime():0;vid.onloadedmetadata=()=>{if(!m)vstart=f.lastModified-vid.duration*1000};A=B=null;vid.play().catch(()=>{});$('ab').textContent=f.name}else{has=false;vid.pause();img=el}show(2)};$('g').append(el);$('empty').textContent='点一下文件进入剪辑台'});e.target.value=''};
+let img=null;
+vid.onloadeddata=()=>img=null;
+function hud(c,w,h){const T=vstart+(vid.currentTime+(+$('off').value||0))*1000;let p=null,d=5000;for(const q of pts){const x=Math.abs(q[4]-T);if(x<d){d=x;p=q}}
+const msg=p?(p[6]?'正在叠加模拟数据':'轨迹已对齐'):'这个时间点没有轨迹，画面上是示例数值，导出时不会带上';if($('sync').textContent!=msg)$('sync').textContent=msg;if(!p){if(rec)return;p=[0,0,540,68,0,340,'示例']}
+gauge(c,w,h,p,$('hud').value)}
+function gauge(c,w,h,p,col){const k=w/1280,H=h/k,u=+$('unit').value,v=Math.round(p[3]*u),un=u==1?'km/h':'mph',i=pts.indexOf(p);
+const tr=i>0?pts.slice(Math.max(0,i-60),i+1):[[0,0],[2,0],[2,1],[4,1.5],[5,3]];
+const q=tr[tr.length-2],e=tr[tr.length-1],hd=(Math.atan2((e[1]-q[1])*Math.cos(e[0]*Math.PI/180),e[0]-q[0])*180/Math.PI+360)%360;
+const dt=i>0?(p[4]-pts[i-1][4])/1000:0,G=i>0?(dt>0?(p[3]-pts[i-1][3])/3.6/dt/9.8:0):.08;
+c.save();c.scale(k,k);c.textAlign='center';c.lineCap='round';
+const disc=(x,y,R)=>{c.fillStyle='#000a';c.beginPath();c.arc(x,y,R,0,7);c.fill()};
+const text=(t,x,y,z,color)=>{c.fillStyle=color||'#fff';c.font='bold '+z+'px sans-serif';c.fillText(t,x,y)};
+disc(150,H-145,115);const la=tr.map(t=>t[0]),lo=tr.map(t=>t[1]),my=(Math.max(...la)+Math.min(...la))/2,mx=(Math.max(...lo)+Math.min(...lo))/2,sc=130/Math.max(Math.max(...la)-Math.min(...la),Math.max(...lo)-Math.min(...lo),1e-5);
+c.strokeStyle=col;c.lineWidth=7;c.beginPath();let x,y;tr.forEach((t,n)=>{x=150+(t[1]-mx)*sc;y=H-145-(t[0]-my)*sc;n?c.lineTo(x,y):c.moveTo(x,y)});c.stroke();c.fillStyle='#fff';c.beginPath();c.arc(x,y,10,0,7);c.fill();
+text(['北','东北','东','东南','南','西南','西','西北'][Math.round(hd/45)%8]+' '+Math.round(hd)+'°',150,H-225,26);
+disc(1130,H-150,125);for(let n=0;n<=20;n++){const g=2.36+n*.2355,on=n/20<=p[3]/200;c.strokeStyle=on?col:'#fff5';c.lineWidth=7;c.beginPath();c.moveTo(1130+Math.cos(g)*96,H-150+Math.sin(g)*96);c.lineTo(1130+Math.cos(g)*114,H-150+Math.sin(g)*114);c.stroke()}
+text(v,1130,H-135,74);text(un,1130,H-92,28,col);
+disc(940,H-90,62);text(G.toFixed(2),940,H-86,34);text('纵向G',940,H-55,20,col);
+c.textAlign='left';[['海拔',p[2]!=null?Math.round(p[2])+' m':'--'],['累计爬升',Math.round(p[5])+' m']].forEach((d,n)=>{const Y=28+n*86;c.fillStyle='#000a';c.fillRect(30,Y,230,74);c.fillStyle=col;c.fillRect(30,Y,8,74);text(d[0],52,Y+27,22,col);text(d[1],52,Y+63,34)});
+if(p[6]){c.textAlign='right';text(p[6]=='示例'?'示例数值':'模拟数据',1250,54,28)}c.restore()}
+function previews(){$('pv').replaceChildren(...[...$('hud').options].filter(o=>o.value).map(o=>{const b=document.createElement('button'),cv=document.createElement('canvas'),c=cv.getContext('2d');cv.width=1280;cv.height=720;cv.style.cssText='display:block;width:100%';
+const g=c.createLinearGradient(0,0,0,430);g.addColorStop(0,'#3d78b8');g.addColorStop(1,'#c4dbea');c.fillStyle=g;c.fillRect(0,0,1280,430);c.fillStyle='#5d6b4a';c.fillRect(0,430,1280,290);c.fillStyle='#4a4d52';c.beginPath();c.moveTo(590,430);c.lineTo(690,430);c.lineTo(1100,720);c.lineTo(180,720);c.fill();c.fillStyle='#fff';c.fillRect(634,500,12,70);c.fillRect(630,620,20,100);
+gauge(c,1280,720,[0,0,540,68,0,340,false],o.value);b.style.cssText='display:block;width:100%;margin:10px 0;padding:0;overflow:hidden;border-radius:16px;background:none;color:var(--ink)';b.append(cv,o.text+'（示例数值）');b.onclick=()=>{$('hud').value=o.value;[...$('pv').children].forEach(x=>x.style.outline=x==b?'3px solid #0a84ff':'')};return b}))}
+$('unit').addEventListener('change',previews);previews();
+$('al').onclick=()=>{if(has&&pts.length){vstart=pts[0][4];$('off').value=0}};
+function frame(){const cv=$('v'),c=cv.getContext('2d'),src=has&&vid.readyState>1?vid:img;
+if(src){const w=src.videoWidth||src.naturalWidth,h=src.videoHeight||src.naturalHeight;if(cv.width!=w){cv.width=w;cv.height=h}else if(cv.height!=h)cv.height=h;c.drawImage(src,0,0,w,h);
+const t=$('wm').value,s=$('sty').value,z=Math.round(w/28);if(t){c.font='bold '+z+'px sans-serif';const m=c.measureText(t).width;
+if(s=='1'){c.fillStyle='#000a';c.fillRect(0,h-z*2,w,z*2);c.fillStyle='#fff';c.fillText(t,(w-m)/2,h-z*.65)}
+else if(s=='2'){c.fillStyle='#f2b01e';c.fillRect(w-m-z*2,z,m+z,z*1.6);c.fillStyle='#111';c.fillText(t,w-m-z*1.5,z*2.15)}
+else{c.shadowColor='#000';c.shadowBlur=8;c.fillStyle='#fff';c.fillText(t,z,h-z);c.shadowBlur=0}}}
+if(src===vid&&$('hud').value)hud(c,cv.width,cv.height);
+if(has&&vid.duration){if(rec){const e=B??vid.duration;$('ep').value=Math.min(1,(vid.currentTime-(A||0))/(e-(A||0)));if(vid.currentTime>=e||vid.ended){rec.stop();rec=null;vid.pause()}}
+else if(B!==null&&vid.currentTime>=B)vid.currentTime=A||0;$('seek').value=vid.currentTime/vid.duration*1000}
+requestAnimationFrame(frame)}
+$('seek').oninput=e=>{if(has&&vid.duration)vid.currentTime=e.target.value/1000*vid.duration};
+$('pp').onclick=()=>{if(has)vid.paused?vid.play():vid.pause()};
+const info=()=>$('ab').textContent='起点 '+(A||0).toFixed(1)+' 秒，终点 '+(B===null?'未设':B.toFixed(1)+' 秒');
+$('a').onclick=()=>{if(has){A=vid.currentTime;if(B!==null&&B<=A)B=null;info()}};
+$('b').onclick=()=>{if(has&&vid.currentTime>(A||0)){B=vid.currentTime;info()}};
+$('clr').onclick=()=>{A=B=null;info()};
+$('snap').onclick=()=>{if(!(has||img))return;const i=new Image();i.src=$('v').toDataURL('image/jpeg',.92);i.alt='截图';if(window.Android)Android.save(i.src);$('shot').replaceChildren(i,document.createTextNode('截图预览'))};
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const e=$(b.dataset.t);e.scrollIntoView({block:'center'});e.focus()});
+
+let me=null,face='';try{me=JSON.parse(localStorage.getItem('me'))}catch(e){}
+function who(){$('who').textContent=me?me.n:'未登录';$('tip').hidden=!!me;$('in').textContent=me?'退出登录':'登录';$('av').hidden=!(me&&me.a);if(me&&me.a)$('av').src=me.a}
+function keep(){try{me?localStorage.setItem('me',JSON.stringify(me)):localStorage.removeItem('me')}catch(e){}who()}
+$('in').onclick=()=>{if(me){me=null;face='';$('nick').value='';keep()}else{$('lg').hidden=false;$('nick').focus()}};
+$('pic').onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image();i.onload=()=>{const c=document.createElement('canvas'),s=Math.min(i.width,i.height);c.width=c.height=200;c.getContext('2d').drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,200,200);face=c.toDataURL('image/jpeg');$('av').src=face;$('av').hidden=false};i.src=URL.createObjectURL(f)};
+$('ok').onclick=()=>{const n=$('nick').value.trim();if(!n){$('nick').focus();return}me={n,a:face};$('lg').hidden=true;keep()};
+let total=0,done=0,bad=0;
+function bar(){const p=$('pg');p.max=total;if(done)p.value=done;else p.removeAttribute('value');$('pt').textContent=done<total?'正在处理 '+done+' / '+total:'导入完成，共 '+total+' 个'+(bad?'，其中 '+bad+' 个无法预览':'')}
+new MutationObserver(list=>{if(done>=total)total=done=bad=0;list.forEach(m=>m.addedNodes.forEach(el=>{total++;let over=false;const end=ok=>{if(over)return;over=true;done++;if(!ok)bad++;bar()};el.addEventListener(el.tagName=='VIDEO'?'loadedmetadata':'load',()=>end(true));el.addEventListener('error',()=>end(false));setTimeout(()=>end(false),15000)}));$('pbox').hidden=false;bar();show(1)}).observe($('g'),{childList:true});
+let rec=null,out=null;
+$('ex').onclick=async()=>{if(rec){rec.stop();rec=null;vid.pause();return}
+if(!has||!vid.duration){$('et').textContent='先在相册里点一个视频';return}
+const cv=$('v');if(!window.MediaRecorder||!cv.captureStream){$('et').textContent='这个浏览器不支持导出视频';return}
+const type=['video/mp4','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+vid.pause();await new Promise(ok=>{vid.addEventListener('seeked',ok,{once:true});vid.currentTime=A||0});
+const parts=[],m=new MediaRecorder(cv.captureStream(30),type?{mimeType:type}:{});
+m.ondataavailable=e=>parts.push(e.data);
+m.onstop=()=>{out=new Blob(parts,{type:m.mimeType});$('ex').textContent='导出视频';$('sv').hidden=false;$('et').textContent='录制结束，'+(out.size/1048576).toFixed(1)+' MB，点“保存视频”'};
+try{await vid.play()}catch(e){$('et').textContent='视频无法播放，请重试';return}
+m.start();rec=m;$('sv').hidden=true;$('ep').hidden=false;$('ex').textContent='停止导出';$('et').textContent='正在录制，需要和片段一样长的时间，请勿离开页面'};
+$('sv').onclick=async()=>{const name='luji_'+Date.now()+(out.type.includes('mp4')?'.mp4':'.webm');
+try{const d=window.claude?.use?await claude.use('downloads'):null;
+if(d)await d.save({filename:name,data:out});else{const a=document.createElement('a');a.href=URL.createObjectURL(out);a.download=name;a.click()}
+$('et').textContent='已发起保存'}catch(e){$('et').textContent='没有保存成功，可以再点一次，或缩短片段'}};
+const nav=document.querySelector('nav'),pill=$('pill');let cur=0,dx=null;
+function me2(){$('m1').textContent=dist?dist.toFixed(2)+' km（本次）':pts.length?pts.length+' 个定位点':'暂无';$('m2').textContent=pts.length?Math.round(pts[pts.length-1][5]||0)+' m':'暂无';$('m3').textContent=pts.length&&pts[pts.length-1][4]?new Date(pts[pts.length-1][4]).toLocaleString('zh-CN'):'暂无';$('m4').textContent=$('unit').selectedOptions[0].text}
+const go2=show;show=n=>{cur=n;pill.style.transform='translateX('+n*100+'%)';me2();go2(n)};
+const at=e=>{const b=nav.getBoundingClientRect();return Math.max(0,Math.min(3,(e.clientX-b.left-6)/((b.width-12)/4)-.5))};
+tabs.forEach((t,i)=>t.onclick=()=>show(i));
+let lx=0;const lens=(x,e)=>{const s=Math.min(.3,Math.abs(e.clientX-lx)/60);lx=e.clientX;pill.style.setProperty('--sx',1.14+s);pill.style.setProperty('--sy',1.12-s/2);tabs.forEach((t,i)=>t.style.transform='scale('+(1+.28*Math.max(0,1-Math.abs(i-x)))+')')};
+const flat=()=>tabs.forEach(t=>t.style.transform='');
+nav.onpointerdown=e=>{dx=lx=e.clientX};
+nav.onpointermove=e=>{if(dx===null||Math.abs(e.clientX-dx)<8&&!nav.classList.contains('drag'))return;nav.setPointerCapture(e.pointerId);nav.classList.add('drag');pill.style.transform='translateX('+at(e)*100+'%)';lens(at(e),e)};
+nav.onpointerup=nav.onpointercancel=e=>{dx=null;flat();if(nav.classList.contains('drag')){nav.classList.remove('drag');show(e.type=='pointerup'?Math.round(at(e)):cur)}};
+$('clrt').onclick=()=>{const b=$('clrt');if(b.dataset.ok){stop();reset();try{localStorage.removeItem('track')}catch(e){}b.textContent='已清除';delete b.dataset.ok;me2()}else{b.dataset.ok=1;b.textContent='再点一次确认清除'}};
+$('parse').onclick=()=>{const box=$('files');try{const t=$('js').value,d=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1)),list=[].concat(d.info).flatMap(g=>g.files||[]);if(!list.length)throw 0;
+box.replaceChildren(...list.map(f=>{const a=document.createElement('a');a.href='http://192.168.169.1/'+encodeURI(f.name.replace(/^\//,''));a.target='_blank';a.rel='noopener';const t=f.createtimestr;a.textContent=(t?t.replace(/(....)(..)(..)(..)(..)(..)/,'$2月$3日 $4:$5:$6'):f.name.split('/').pop())+(f.duration?' · '+f.duration+' 秒':'')+(f.size?' · '+(f.size/1024).toFixed(1)+' MB':'');a.style.cssText='display:block;padding:12px 0;color:#0a84ff;border-bottom:1px solid #ffffff1f;word-break:break-all';const row=document.createElement('div'),c=document.createElement('button');row.className='item';c.textContent='复制地址';c.onclick=()=>copy(a.href,c);row.append(a,c);return row}))}
+catch(e){box.textContent='没认出视频列表。请把页面上的文字完整复制，或把它截图发给我。'}};
+function copy(t,el){const fail=()=>{el.textContent=t};try{navigator.clipboard.writeText(t).then(()=>{el.textContent='已复制'},fail)}catch(e){fail()}}
+$('cp').onclick=()=>copy('rtsp://192.168.169.1:554',$('cp'));
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x==b));$('gl').href='http://192.168.169.1/app/getfilelist?folder='+b.dataset.f+'&start=0&end=30';$('js').value='';$('files').textContent=''});
+const lk=$('link'),off=lk.innerHTML,onHtml='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="4"/><circle cx="12" cy="12" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>已连接<i></i>';let conn=false;
+try{conn=Date.now()-localStorage.getItem('conn')<18e5}catch(e){}
+function paint(){lk.classList.toggle('live',conn);lk.innerHTML=conn?onHtml:off;$('m5').textContent=conn?'已连接（手动标记）':'未连接';$('mark').textContent=conn?'断开标记':'我已连上记录仪'}
+function cam(){scrollTo(0,0);document.querySelectorAll('section').forEach(x=>x.classList.toggle('on',x.id=='s4'));tabs.forEach(t=>t.classList.remove('on'));pill.style.opacity=0}
+const go3=show;show=n=>{$('s4').classList.remove('on');pill.style.opacity=1;go3(n)};
+lk.onclick=cam;$('openCam').onclick=cam;$('back').onclick=()=>show(cur);
+$('mark').onclick=()=>{conn=!conn;try{conn?localStorage.setItem('conn',Date.now()):localStorage.removeItem('conn')}catch(e){}paint()};
+paint();who();draw();frame();me2();
+</script></body></html>

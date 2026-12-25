@@ -84,7 +84,14 @@ nav.drag #pill{transition:scale .2s;scale:var(--sx,1.14) var(--sy,1.12);box-shad
 #pill{transition-property:transform,scale,opacity}
 .entry{display:flex!important;justify-content:space-between;width:100%;border-radius:20px!important;padding:18px!important}
 #back{margin:0 0 8px}#mark{display:block;width:100%;margin:8px 0}
-</style></head><body><main>
+#splash{position:fixed;inset:0;z-index:99;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;pointer-events:none;animation:bye .5s 1.7s forwards}
+#splash svg{width:128px;height:128px}#splash b{font-size:30px;letter-spacing:.3em;text-indent:.3em;color:#fff;animation:up .6s .8s both}
+#splash .rd{animation:up .6s both}#splash .ln{animation:flow .5s linear 3 both;stroke-dasharray:8 7}
+#splash .lens{transform-origin:54px 36px;animation:lens .7s .3s cubic-bezier(.34,1.5,.5,1) both}
+@keyframes lens{from{opacity:0;transform:scale(.2)}}@keyframes up{from{opacity:0;transform:translateY(10px)}}
+@keyframes flow{from{stroke-dashoffset:-15}to{stroke-dashoffset:0}}@keyframes bye{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#splash{display:none}}
+</style></head><body><div id="splash" aria-hidden="true"><svg viewBox="0 0 108 108" xmlns="http://www.w3.org/2000/svg"><rect width="108" height="108" rx="24" fill="#0b0b0d"/><path class="rd" d="M24 84L46 46H62L84 84Z" fill="#2c2c2e"/><path class="ln" d="M54 82V74M54 67V61M54 55V51" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><g class="lens"><circle cx="54" cy="36" r="14" fill="#0b0b0d" stroke="#0a84ff" stroke-width="5"/><circle cx="54" cy="36" r="5" fill="#fff"/></g></svg><b>路记</b></div><main>
 <section class="on" id="s0"><h1>行车仪表</h1>
 <div class="dash"><div id="spd">0</div><div id="un">km/h</div><small id="st">点“开始记录”后读取手机定位</small>
 <canvas id="map" width="600" height="300"></canvas><div id="km">里程 0.00 km</div><a id="om" target="_blank" rel="noopener" hidden style="color:#0a84ff">在地图里查看当前位置</a><div id="alt">海拔 --　爬升 0 m</div></div>
